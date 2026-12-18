@@ -3,24 +3,50 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>FocusKit</title>
-    <style>
-        body {
-            margin: 0;
-            font-family: system-ui, sans-serif;
-            background: #070B14;
-            color: #fff;
-            display: flex;
-            min-height: 100vh;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FocusKit - Offline-First Focus Timer, Tasks, Hydration &amp; Daily Scenarios for Android</title>
+    <meta name="description"
+        content="Download FocusKit APK for Android. An offline-first productivity toolkit combining Pomodoro &amp; Deep Work focus timers, smart task planning, dedicated hydration tracking, parallel reminders, Daily Scenarios and progress analytics - stored 100% locally on your device." />
+    <meta name="theme-color" content="#070B14" />
+    <meta property="og:title" content="FocusKit - All-in-One Focus &amp; Productivity Toolkit for Android" />
+    <meta property="og:description"
+        content="Plan your day, run focus sessions, track hydration and automate routines with Daily Scenarios. 100% offline-first on Android." />
+    <meta property="og:image" content="./assets/all-main-screens.jpeg" />
+    <link rel="icon" type="image/png" href="./assets/app-icon.png" />
+    <link rel="apple-touch-icon" href="./assets/app-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
 
-        .card {
-            max-width: 420px;
-            padding: 32px;
+    <style>
+        :root {
+            --bg: #070B14;
+            --bg-elevated: #0D1322;
+            --surface: rgba(20, 27, 45, 0.72);
+            --surface-elevated: rgba(30, 41, 66, 0.86);
+            --surface-solid: #121A2B;
+            --border: rgba(255, 255, 255, 0.12);
+            --border-strong: rgba(255, 255, 255, 0.22);
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --subtle: #64748B;
+            --primary: #6366F1;
+            --primary-hover: #7577F5;
+            --primary-soft: rgba(99, 102, 241, 0.16);
+            --cyan: #38BDF8;
+            --cyan-soft: rgba(56, 189, 248, 0.15);
+            --green: #22C55E;
+            --green-soft: rgba(34, 197, 94, 0.15);
+            --amber: #F59E0B;
+            --amber-soft: rgba(245, 158, 11, 0.15);
+            --pink: #EC4899;
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 30px;
+            --shadow-glow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+            --container: 1180px;
         }
 
         h1 {
@@ -28,9 +54,23 @@
             margin-bottom: 8px;
         }
 
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
         p {
             color: #aab;
             line-height: 1.5;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
 
         a.btn {
@@ -44,23 +84,2073 @@
             font-weight: 600;
         }
 
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
         small {
             display: block;
             margin-top: 20px;
             color: #889;
         }
+
+        /* Ambient background glows inspired by FocusKit's glass UI */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 999px;
+            filter: blur(110px);
+            opacity: 0.34;
+        }
+
+        .glow-orb--indigo {
+            width: 620px;
+            height: 620px;
+            background: radial-gradient(circle, #6366F1 0%, transparent 70%);
+            top: -180px;
+            left: -120px;
+        }
+
+        .glow-orb--cyan {
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, #06B6D4 0%, transparent 70%);
+            top: 120px;
+            right: -160px;
+            opacity: 0.24;
+        }
+
+        .glow-orb--emerald {
+            width: 540px;
+            height: 540px;
+            background: radial-gradient(circle, #22C55E 0%, transparent 70%);
+            bottom: 8%;
+            left: 20%;
+            opacity: 0.14;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .container {
+            width: 100%;
+            max-width: var(--container);
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            background: rgba(7, 11, 20, 0.72);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .navbar-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+            gap: 16px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.125rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.28);
+            object-fit: cover;
+        }
+
+        .version-pill {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: #A5B4FC;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--muted);
+            transition: color 0.18s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 22px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+            transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 55%, #3B82F6 100%);
+            color: #FFFFFF;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(99, 102, 241, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+
+        .btn-glass {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        .btn-glass:hover {
+            background: var(--surface-elevated);
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 9px 16px;
+            font-size: 0.86rem;
+            border-radius: 11px;
+        }
+
+        /* Section spacing & typography */
+        section {
+            padding: 84px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto 52px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #C7D2FE;
+            background: rgba(99, 102, 241, 0.14);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            margin-bottom: 18px;
+        }
+
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            margin: 0;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+        }
+
+        .section-title {
+            font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .section-subtitle {
+            font-size: 1.05rem;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .gradient-text {
+            background: linear-gradient(120deg, #FFFFFF 10%, #A5B4FC 55%, #38BDF8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 64px 0 72px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.35rem, 5.2vw, 4rem);
+            font-weight: 800;
+            max-width: 880px;
+            margin: 0 auto 20px;
+            letter-spacing: -0.035em;
+        }
+
+        .hero-desc {
+            max-width: 720px;
+            margin: 0 auto 30px;
+            font-size: clamp(1rem, 1.8vw, 1.15rem);
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .hero-ctas {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px 22px;
+            font-size: 0.86rem;
+            color: var(--muted);
+            margin-bottom: 44px;
+        }
+
+        .hero-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .hero-meta svg {
+            color: var(--cyan);
+            flex-shrink: 0;
+        }
+
+        /* Hero Showcase Frame */
+        .showcase-frame {
+            position: relative;
+            border-radius: var(--radius-xl);
+            padding: 12px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 80px rgba(99, 102, 241, 0.16);
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .showcase-inner {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #090D16;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .showcase-inner img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+
+        .showcase-inner:hover img {
+            transform: scale(1.012);
+        }
+
+        .zoom-hint {
+            position: absolute;
+            right: 14px;
+            bottom: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(7, 11, 20, 0.78);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #E2E8F0;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* Quick stats / pills strip */
+        .pillars-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 28px;
+        }
+
+        .pillar-chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            text-align: left;
+        }
+
+        .pillar-chip strong {
+            display: block;
+            font-size: 0.98rem;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+
+        .pillar-chip span {
+            font-size: 0.84rem;
+            color: var(--muted);
+            line-height: 1.45;
+            display: block;
+        }
+
+        /* Interactive Screen Explorer */
+        .screen-explorer {
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: 40px;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 36px;
+            backdrop-filter: blur(18px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .screen-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .screen-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.88rem;
+            transition: all 0.18s ease;
+        }
+
+        .screen-tab:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .screen-tab.is-active {
+            background: var(--primary-soft);
+            border-color: rgba(99, 102, 241, 0.55);
+            color: #FFFFFF;
+            box-shadow: 0 4px 18px rgba(99, 102, 241, 0.24);
+        }
+
+        .screen-detail-badge {
+            display: inline-block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--cyan);
+            margin-bottom: 8px;
+        }
+
+        .screen-detail-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .screen-detail-desc {
+            color: var(--muted);
+            margin: 0 0 22px;
+            font-size: 0.98rem;
+        }
+
+        .screen-bullets {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 12px;
+        }
+
+        .screen-bullets li {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            font-size: 0.93rem;
+            color: #CBD5E1;
+        }
+
+        .screen-bullets li svg {
+            flex-shrink: 0;
+            margin-top: 3px;
+            color: var(--green);
+        }
+
+        .phone-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .phone-bezel {
+            position: relative;
+            width: 100%;
+            max-width: 310px;
+            padding: 11px;
+            border-radius: 36px;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(99, 102, 241,
+                        0.22) 100%);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 50px rgba(99, 102, 241, 0.18);
+            cursor: zoom-in;
+        }
+
+        .phone-screen-wrap {
+            border-radius: 26px;
+            overflow: hidden;
+            background: #070B14;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .phone-screen-wrap img {
+            width: 100%;
+            height: auto;
+            transition: opacity 0.22s ease;
+        }
+
+        .phone-caption {
+            margin-top: 14px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Feature Bento Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            backdrop-filter: blur(16px);
+            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.22);
+            background: var(--surface-elevated);
+        }
+
+        .feature-card--wide {
+            grid-column: span 2;
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .icon--indigo {
+            background: var(--primary-soft);
+            color: #A5B4FC;
+        }
+
+        .icon--cyan {
+            background: var(--cyan-soft);
+            color: var(--cyan);
+        }
+
+        .icon--green {
+            background: var(--green-soft);
+            color: var(--green);
+        }
+
+        .icon--amber {
+            background: var(--amber-soft);
+            color: var(--amber);
+        }
+
+        .icon--pink {
+            background: rgba(236, 72, 153, 0.16);
+            color: #F472B6;
+        }
+
+        .feature-card h3 {
+            font-size: 1.18rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 0.92rem;
+            margin: 0 0 16px;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: auto;
+        }
+
+        .tag {
+            font-size: 0.76rem;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: #CBD5E1;
+        }
+
+        /* Deep Dive Workflows (Scenarios, Hydration Tray, Android Native) */
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .workflow-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            backdrop-filter: blur(16px);
+        }
+
+        .workflow-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .workflow-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            color: #7DD3FC;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+
+        .workflow-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+        }
+
+        .workflow-card p {
+            color: var(--muted);
+            font-size: 0.93rem;
+            margin: 0 0 18px;
+        }
+
+        .mini-panel {
+            background: rgba(7, 11, 20, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            padding: 15px 16px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .mini-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.85rem;
+        }
+
+        .mini-row-label {
+            color: #E2E8F0;
+            font-weight: 600;
+        }
+
+        .mini-row-val {
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .action-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .action-pill {
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            color: #C7D2FE;
+        }
+
+        .action-pill--green {
+            background: var(--green-soft);
+            border-color: rgba(34, 197, 94, 0.35);
+            color: #86EFAC;
+        }
+
+        /* Privacy & Optimization Banner */
+        .privacy-banner {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.16) 0%, rgba(15, 23, 42, 0.85) 55%, rgba(6, 182, 212, 0.12) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: var(--radius-xl);
+            padding: 36px;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .privacy-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .stat-box {
+            background: rgba(7, 11, 20, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .stat-box strong {
+            display: block;
+            font-size: 1.15rem;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .stat-box span {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.35;
+            display: block;
+        }
+
+        /* Download & Install Section */
+        .download-wrap {
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 28px;
+            align-items: stretch;
+        }
+
+        .download-card {
+            background: linear-gradient(165deg, rgba(30, 41, 66, 0.88) 0%, rgba(16, 22, 38, 0.94) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            border-radius: var(--radius-xl);
+            padding: 34px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 60px rgba(99, 102, 241, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .download-app-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .download-app-row img {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 22px 0 26px;
+        }
+
+        .spec-item {
+            background: rgba(7, 11, 20, 0.52);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 11px 13px;
+        }
+
+        .spec-item small {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--subtle);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .spec-item span {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #E2E8F0;
+        }
+
+        .install-steps {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 34px;
+            backdrop-filter: blur(16px);
+        }
+
+        .install-steps h3 {
+            font-size: 1.35rem;
+            margin-bottom: 8px;
+        }
+
+        .install-steps>p {
+            color: var(--muted);
+            font-size: 0.93rem;
+            margin: 0 0 22px;
+        }
+
+        .step-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 16px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .step-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #C7D2FE;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .step-item strong {
+            display: block;
+            font-size: 0.96rem;
+            margin-bottom: 2px;
+        }
+
+        .step-item>div span {
+            font-size: 0.88rem;
+            color: var(--muted);
+            display: block;
+        }
+
+        /* FAQ */
+        .faq-list {
+            max-width: 820px;
+            margin: 0 auto;
+            display: grid;
+            gap: 12px;
+        }
+
+        .faq-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+        }
+
+        .faq-item summary {
+            list-style: none;
+            padding: 18px 22px;
+            font-weight: 600;
+            font-size: 0.98rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .faq-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .faq-plus {
+            width: 24px;
+            height: 24px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+
+        .faq-item[open] .faq-plus {
+            transform: rotate(45deg);
+            color: #FFFFFF;
+            background: var(--primary-soft);
+        }
+
+        .faq-answer {
+            padding: 0 22px 18px;
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 36px 0 48px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-links a:hover {
+            color: var(--text);
+        }
+
+        /* Lightbox Modal */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(4, 7, 15, 0.88);
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .lightbox.is-open {
+            display: flex;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 1120px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lightbox-content img {
+            max-height: 82vh;
+            max-width: 100%;
+            width: auto;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+        }
+
+        .lightbox-caption {
+            font-size: 0.9rem;
+            color: #CBD5E1;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -14px;
+            right: -14px;
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #121A2B;
+            color: #FFFFFF;
+            font-size: 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 980px) {
+            .pillars-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .screen-explorer {
+                grid-template-columns: 1fr;
+                padding: 26px;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .feature-card--wide {
+                grid-column: span 2;
+            }
+
+            .workflow-grid,
+            .privacy-banner,
+            .download-wrap {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 680px) {
+            section {
+                padding: 60px 0;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .pillars-strip,
+            .features-grid,
+            .privacy-stats,
+            .spec-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-card--wide {
+                grid-column: span 1;
+            }
+
+            .hero {
+                padding: 44px 0 54px;
+            }
+
+            .download-card,
+            .install-steps,
+            .privacy-banner {
+                padding: 24px;
+            }
+        }
     </style>
 </head>
 
 <body>
-    <div class="card">
-        <h1>FocusKit</h1>
-        <p>Plan your day, run focus sessions, and use scenarios with smart reminders. Works offline on Android.</p>
-        <a class="btn"
-            href="https://github.com/nipun-munasinghe/focuskit-app-public/releases/latest/download/focuskit.apk">Download
-            APK</a>
-        <small>Android only. Allow "Install unknown apps" when prompted.</small>
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="glow-orb glow-orb--indigo"></div>
+        <div class="glow-orb glow-orb--cyan"></div>
+        <div class="glow-orb glow-orb--emerald"></div>
     </div>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="#top" class="brand">
+                <img src="./assets/app-icon.png" alt="FocusKit app icon" class="brand-icon" />
+                <span>FocusKit</span>
+                <span class="version-pill">v1.0.0</span>
+            </a>
+
+            <nav aria-label="Primary navigation">
+                <ul class="nav-links">
+                    <li><a href="#screens">Screens</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#workflows">Smart Workflows</a></li>
+                    <li><a href="#download">Install Guide</a></li>
+                    <li><a href="#faq">FAQ</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <a class="btn btn-primary btn-sm"
+                    href="https://github.com/nipun-munasinghe/focuskit-app-public/releases/latest/download/focuskit.apk">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Download APK
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <div class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    100% Offline-First · No Account Required · Android APK
+                </div>
+
+                <h1>
+                    <span class="gradient-text">Plan your day, lock in deep focus and stay on track.</span>
+                </h1>
+
+                <p class="hero-desc">
+                    FocusKit is a mobile-first, offline-first productivity toolkit for Android combining a
+                    <strong>Today Dashboard</strong>, <strong>Pomodoro &amp; Deep Work Timer</strong>,
+                    <strong>Task &amp; Routine Planner</strong>, <strong>Hydration Tracker</strong>,
+                    <strong>Parallel Reminders</strong> and reusable <strong>Daily Scenarios</strong> - all stored
+                    locally on
+                    your phone.
+                </p>
+
+                <div class="hero-ctas">
+                    <a class="btn btn-primary"
+                        href="https://github.com/nipun-munasinghe/focuskit-app-public/releases/latest/download/focuskit.apk">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Download FocusKit APK
+                    </a>
+
+                    <a class="btn btn-glass" href="#screens">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                            <line x1="12" y1="18" x2="12.01" y2="18" />
+                        </svg>
+                        Explore App Screens
+                    </a>
+
+                    <a class="btn btn-glass" href="https://github.com/nipun-munasinghe/focuskit-app-public/releases"
+                        target="_blank" rel="noopener noreferrer">
+                        GitHub Releases
+                    </a>
+                </div>
+
+                <div class="hero-meta">
+                    <span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        On-device AsyncStorage + JSON Backup
+                    </span>
+                    <span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" aria-hidden="true">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                        </svg>
+                        Built with Expo &amp; React Native
+                    </span>
+                    <span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                        64-bit Android (arm64-v8a) · MIT License
+                    </span>
+                </div>
+
+                <!-- Main Showcase Image from assets/all-main-screens.jpeg -->
+                <div class="showcase-frame">
+                    <div class="showcase-inner">
+                        <img src="./assets/all-main-screens.jpeg"
+                            alt="FocusKit five main Android screens: Today, Tasks, Focus, Insights and Settings"
+                            data-zoom="./assets/all-main-screens.jpeg"
+                            data-caption="FocusKit - Today, Tasks, Focus, Insights and Settings screens" />
+                        <button type="button" class="zoom-hint" data-zoom="./assets/all-main-screens.jpeg"
+                            data-caption="FocusKit - Today, Tasks, Focus, Insights and Settings screens">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                <line x1="11" y1="8" x2="11" y2="14" />
+                                <line x1="8" y1="11" x2="14" y2="11" />
+                            </svg>
+                            Click to expand
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pillars-strip">
+                    <div class="pillar-chip">
+                        <strong>5 Focused Workspaces</strong>
+                        <span>Today, Tasks, Focus, Insights and Settings with a persistent Mini Timer bar.</span>
+                    </div>
+                    <div class="pillar-chip">
+                        <strong>Interactive Tray Actions</strong>
+                        <span>Log water sips, pause, or stop alerts directly from Android notifications.</span>
+                    </div>
+                    <div class="pillar-chip">
+                        <strong>Daily Scenarios Engine</strong>
+                        <span>Bundle tasks, parallel reminders, water tracking and focus blocks into one
+                            routine.</span>
+                    </div>
+                    <div class="pillar-chip">
+                        <strong>Home Widget &amp; Shortcuts</strong>
+                        <span>Quick Actions widget plus launcher shortcuts for Focus, Tasks &amp; Progress.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Screen Explorer -->
+        <section id="screens">
+            <div class="container">
+                <div class="section-header">
+                    <span class="eyebrow">App Tour</span>
+                    <h2 class="section-title">Explore every screen inside FocusKit</h2>
+                    <p class="section-subtitle">
+                        Switch between the five core tabs to see how FocusKit keeps your tasks, timers, hydration,
+                        and stats
+                        unified without clutter.
+                    </p>
+                </div>
+
+                <div class="screen-explorer">
+                    <div>
+                        <div class="screen-tabs" role="tablist" aria-label="FocusKit App Screens">
+                            <button type="button" class="screen-tab is-active" role="tab" aria-selected="true"
+                                data-screen="today">Today</button>
+                            <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                                data-screen="tasks">Tasks</button>
+                            <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                                data-screen="focus">Focus</button>
+                            <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                                data-screen="stats">Insights</button>
+                            <button type="button" class="screen-tab" role="tab" aria-selected="false"
+                                data-screen="settings">Settings</button>
+                        </div>
+
+                        <span class="screen-detail-badge" id="screenBadge">Command Center</span>
+                        <h3 class="screen-detail-title" id="screenTitle">Today Dashboard &amp; Water Tracker</h3>
+                        <p class="screen-detail-desc" id="screenDesc">
+                            Start every morning with a clean overview of your daily tasks, focus goal progress,
+                            active sessions,
+                            hydration status and Today Scenarios.
+                        </p>
+                        <ul class="screen-bullets" id="screenBullets"></ul>
+                    </div>
+
+                    <div class="phone-stage">
+                        <div class="phone-bezel" id="phoneLightboxTrigger" title="Click to zoom screenshot">
+                            <div class="phone-screen-wrap">
+                                <img id="screenImage" src="./assets/mobile-screens/today.png"
+                                    alt="FocusKit Today Dashboard screenshot" />
+                            </div>
+                        </div>
+                        <div class="phone-caption">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                            Tap phone preview to view full-size screenshot
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Core Features Bento Grid -->
+        <section id="features">
+            <div class="container">
+                <div class="section-header">
+                    <span class="eyebrow">What You Get</span>
+                    <h2 class="section-title">Everything you need for calm, structured days</h2>
+                    <p class="section-subtitle">
+                        Every feature works locally without internet access, subscriptions, or sign-in walls.
+                    </p>
+                </div>
+
+                <div class="features-grid">
+                    <!-- Feature 1 -->
+                    <article class="feature-card">
+                        <div class="feature-icon icon--indigo">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                            </svg>
+                        </div>
+                        <h3>Focus Timer &amp; Ambient Audio</h3>
+                        <p>
+                            Run <strong>25/5 Classic Pomodoro</strong>, <strong>50/10 Deep Work</strong>, or custom
+                            <code>HH:MM:SS</code> presets linked to today's tasks or as free focus. Timers
+                            recalculate from timestamps
+                            so countdowns stay accurate across app reloads, paired with a <strong>Persistent Mini
+                                Timer</strong> bar,
+                            Break confirmation sheets, optional <strong>Do Not Disturb</strong> and built-in
+                            <strong>Rain &amp;
+                                Nature</strong> ambient audio.
+                        </p>
+                        <div class="tag-list">
+                            <span class="tag">Pomodoro &amp; Deep Work</span>
+                            <span class="tag">Rain &amp; Nature Audio</span>
+                            <span class="tag">Mini Timer Bar</span>
+                            <span class="tag">DND Mode</span>
+                        </div>
+                    </article>
+
+                    <!-- Feature 2 -->
+                    <article class="feature-card">
+                        <div class="feature-icon icon--cyan">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                            </svg>
+                        </div>
+                        <h3>Dedicated Water &amp; Hydration Tracker</h3>
+                        <p>
+                            Toggle hydration reminders in one tap from Today. Customize reminder intervals down to
+                            <code>MM:SS</code> (5s minimum), pick <strong>Manual</strong>,
+                            <strong>Scheduled</strong> (12h window),
+                            or <strong>Both</strong> modes and tune daily <code>ml</code> limits and cup sizes with
+                            auto-stop when
+                            your goal is met.
+                        </p>
+                        <div class="tag-list">
+                            <span class="tag">+ Cup &amp; Undo</span>
+                            <span class="tag">MM:SS Intervals</span>
+                            <span class="tag">Auto-Stop Goal</span>
+                            <span class="tag">Sound &amp; Vibration Preview</span>
+                        </div>
+                    </article>
+
+                    <!-- Feature 3 -->
+                    <article class="feature-card">
+                        <div class="feature-icon icon--green">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <path d="M9 11l3 3L22 4" />
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                            </svg>
+                        </div>
+                        <h3>Tasks, Checklists &amp; Quick Capture</h3>
+                        <p>
+                            Organize by Date (Yesterday, Today, Tomorrow &amp; swipeable monthly calendar), Notes
+                            &amp; Anytime, or All
+                            Tasks. Attach checklist subtasks, custom categories, repeatable weekday reminders and
+                            built-in
+                            <code>HH:MM:SS</code> task countdown timers-or type one line into the <strong>⚡ Quick
+                                Capture</strong> FAB
+                            to auto-parse dates, times and durations.
+                        </p>
+                        <div class="tag-list">
+                            <span class="tag">⚡ Smart Quick Capture</span>
+                            <span class="tag">Task Templates</span>
+                            <span class="tag">Recurring Routines</span>
+                            <span class="tag">Subtask Checklists</span>
+                        </div>
+                    </article>
+
+                    <!-- Feature 4 (Wide) -->
+                    <article class="feature-card feature-card--wide">
+                        <div class="feature-icon icon--amber">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                                <polyline points="2 17 12 22 22 17" />
+                                <polyline points="2 12 12 17 22 12" />
+                            </svg>
+                        </div>
+                        <h3>Daily Scenarios &amp; Parallel Reminders</h3>
+                        <p>
+                            Build reusable <strong>Daily Scenarios</strong> that combine <strong>Tasks</strong>,
+                            bounded
+                            <strong>Parallel Reminders</strong> (like <em>Stretch</em> or <em>Short Break</em> with
+                            custom emoji, HSL
+                            colors and device-picked custom sounds), <strong>Focus Blocks</strong> and automatic
+                            <strong>Water
+                                Reminder</strong> activation. Trigger scenarios manually or on a weekday
+                            schedule-each run creates an
+                            immutable snapshot you can pause, resume, duplicate, archive, or end early.
+                        </p>
+                        <div class="tag-list">
+                            <span class="tag">Reusable Routine Templates</span>
+                            <span class="tag">Scheduled Weekday Windows</span>
+                            <span class="tag">Custom Audio Files</span>
+                            <span class="tag">Immutable Run Snapshots</span>
+                        </div>
+                    </article>
+
+                    <!-- Feature 5 -->
+                    <article class="feature-card">
+                        <div class="feature-icon icon--pink">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <line x1="18" y1="20" x2="18" y2="10" />
+                                <line x1="12" y1="20" x2="12" y2="4" />
+                                <line x1="6" y1="20" x2="6" y2="14" />
+                            </svg>
+                        </div>
+                        <h3>Insights, Burnup &amp; Burndown Charts</h3>
+                        <p>
+                            Measure daily focus minutes, completed tasks, your <strong>Current Streak</strong> and
+                            <strong>Best Study
+                                Day</strong>. Review the last 7 days of planned vs. completed progress with
+                            interactive
+                            <strong>Burnup</strong> and <strong>Burndown</strong> trend charts.
+                        </p>
+                        <div class="tag-list">
+                            <span class="tag">Streaks &amp; Best Day</span>
+                            <span class="tag">Weekly Review</span>
+                            <span class="tag">Burnup &amp; Burndown</span>
+                        </div>
+                    </article>
+
+                    <!-- Feature 6 -->
+                    <article class="feature-card">
+                        <div class="feature-icon icon--indigo">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg>
+                        </div>
+                        <h3>Glassmorphism UI &amp; HSL Personalization</h3>
+                        <p>
+                            Switch between <strong>System, Dark and Light</strong> themes, choose
+                            <strong>Glassmorphism</strong>
+                            (<em>Subtle</em>, <em>Balanced</em>, or <em>Frosted</em>) with soft ambient glows or
+                            crisp Solid mode,
+                            and dial in any accent color with the collapsible <strong>HSL Color Picker</strong>.
+                        </p>
+                        <div class="tag-list">
+                            <span class="tag">3 Frost Levels</span>
+                            <span class="tag">HSL Color Picker</span>
+                            <span class="tag">Swipe-Down Modals</span>
+                        </div>
+                    </article>
+
+                    <!-- Feature 7 -->
+                    <article class="feature-card">
+                        <div class="feature-icon icon--cyan">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                            </svg>
+                        </div>
+                        <h3>Android Widget &amp; App Shortcuts</h3>
+                        <p>
+                            Pin the <strong>FocusKit Quick Actions</strong> home-screen widget or long-press the
+                            launcher icon for
+                            instant shortcuts to <em>Today's Progress</em>, <em>Start 25/5 Focus</em> and <em>Add
+                                Task</em>.
+                        </p>
+                        <div class="tag-list">
+                            <span class="tag">Home-Screen Widget</span>
+                            <span class="tag">Launcher Shortcuts</span>
+                            <span class="tag">6 Notification Channels</span>
+                        </div>
+                    </article>
+
+                    <!-- Feature 8 -->
+                    <article class="feature-card">
+                        <div class="feature-icon icon--green">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                                <line x1="12" y1="18" x2="12" y2="12" />
+                                <polyline points="9 15 12 12 15 15" />
+                            </svg>
+                        </div>
+                        <h3>Portable JSON Backup &amp; Restore</h3>
+                        <p>
+                            Own your productivity history. Export all tasks, focus logs, water entries, scenarios,
+                            routines, templates,
+                            and preferences as a shareable <code>.json</code> file or text and restore cleanly on
+                            any device.
+                        </p>
+                        <div class="tag-list">
+                            <span class="tag">.json File Export</span>
+                            <span class="tag">Full Local Restore</span>
+                            <span class="tag">Zero Cloud Lock-In</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Smart Workflows Deep Dive -->
+        <section id="workflows">
+            <div class="container">
+                <div class="section-header">
+                    <span class="eyebrow">Built for Real Android Usage</span>
+                    <h2 class="section-title">Thoughtful details that save taps every day</h2>
+                    <p class="section-subtitle">
+                        From interactive notification tray buttons to smart one-line task parsing, FocusKit stays
+                        out of your way.
+                    </p>
+                </div>
+
+                <div class="workflow-grid">
+                    <div class="workflow-card">
+                        <div class="workflow-head">
+                            <span class="workflow-badge">Background Hydration</span>
+                        </div>
+                        <h3>Act from the notification shade</h3>
+                        <p>
+                            When a Water Reminder fires on Android, you don't even have to unlock or open the app.
+                            Interactive
+                            notification buttons update your hydration log in the background and auto-clear the
+                            alert.
+                        </p>
+                        <div class="mini-panel">
+                            <div class="mini-row">
+                                <span class="mini-row-label">💧 Time for a sip (250 ml)</span>
+                                <span class="mini-row-val">Water Reminders channel</span>
+                            </div>
+                            <div class="action-pills">
+                                <span class="action-pill action-pill--green">Got a Sip ✓</span>
+                                <span class="action-pill">Skipped</span>
+                                <span class="action-pill">Stop</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-card">
+                        <div class="workflow-head">
+                            <span class="workflow-badge">⚡ Quick Capture Parser</span>
+                        </div>
+                        <h3>One-line smart task &amp; note entry</h3>
+                        <p>
+                            Tap the lightning floating action button from Today or Tasks to capture ideas fast.
+                            Switch between
+                            <strong>Note</strong>, <strong>Task Checklist</strong>, or <strong>Both</strong>, with
+                            smart parsing for
+                            dates, times and durations.
+                        </p>
+                        <div class="mini-panel">
+                            <div class="mini-row">
+                                <span class="mini-row-label">Modes supported</span>
+                                <span class="mini-row-val">Note · Checklist · Both</span>
+                            </div>
+                            <div class="mini-row">
+                                <span class="mini-row-label">Smart extraction</span>
+                                <span class="mini-row-val">Date · Time · HH:MM:SS duration</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-card">
+                        <div class="workflow-head">
+                            <span class="workflow-badge">Android Notification Channels</span>
+                        </div>
+                        <h3>Fine-grained alert control per category</h3>
+                        <p>
+                            FocusKit registers 6 separate Android notification channels so you can mute or
+                            prioritize specific alerts
+                            directly in Android's system settings.
+                        </p>
+                        <div class="mini-panel">
+                            <div class="action-pills">
+                                <span class="action-pill">Focus Timer</span>
+                                <span class="action-pill">Task Reminders</span>
+                                <span class="action-pill">Water Reminders</span>
+                                <span class="action-pill">Break Reminders</span>
+                                <span class="action-pill">Custom Reminders</span>
+                                <span class="action-pill">Silent</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-card">
+                        <div class="workflow-head">
+                            <span class="workflow-badge">Launcher &amp; Home Screen</span>
+                        </div>
+                        <h3>Instant entry points on Android</h3>
+                        <p>
+                            Jump right into what matters using the custom Android home-screen widget or
+                            long-pressing the FocusKit app
+                            icon on your launcher.
+                        </p>
+                        <div class="mini-panel">
+                            <div class="mini-row">
+                                <span class="mini-row-label">Home Widget</span>
+                                <span class="mini-row-val">FocusKit Quick Actions</span>
+                            </div>
+                            <div class="mini-row">
+                                <span class="mini-row-label">Long-Press Shortcuts</span>
+                                <span class="mini-row-val">Today's Progress · Start 25/5 Focus · Add Task</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Privacy & Architecture Banner -->
+        <section>
+            <div class="container">
+                <div class="privacy-banner">
+                    <div>
+                        <span class="eyebrow">Privacy &amp; Performance</span>
+                        <h2 class="section-title" style="font-size: clamp(1.6rem, 3vw, 2.2rem);">
+                            100% local on your phone. Optimized native APK.
+                        </h2>
+                        <p class="section-subtitle" style="max-width: none;">
+                            All tasks, focus sessions, hydration logs, scenarios, routines, templates, custom
+                            sounds and
+                            personalization settings live locally in <code>AsyncStorage</code>. The release APK is
+                            built with R8 code
+                            minification, resource shrinking, PNG crunching and native bundle compression for
+                            modern 64-bit
+                            <code>arm64-v8a</code> Android devices.
+                        </p>
+                    </div>
+
+                    <div class="privacy-stats">
+                        <div class="stat-box">
+                            <strong>Zero Servers</strong>
+                            <span>No sign-up, no tracking and no cloud sync required.</span>
+                        </div>
+                        <div class="stat-box">
+                            <strong>arm64-v8a</strong>
+                            <span>Clean 64-bit Android build without bloated multi-ABI duplication.</span>
+                        </div>
+                        <div class="stat-box">
+                            <strong>R8 Minified</strong>
+                            <span>Shrunk resources, compressed JS bundle &amp; legacy native packaging.</span>
+                        </div>
+                        <div class="stat-box">
+                            <strong>Drift-Free</strong>
+                            <span>Timestamps recalculate remaining timer duration accurately.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Download & Android Installation Guide -->
+        <section id="download">
+            <div class="container">
+                <div class="section-header">
+                    <span class="eyebrow">Get FocusKit for Android</span>
+                    <h2 class="section-title">Download &amp; install in under a minute</h2>
+                    <p class="section-subtitle">
+                        Grab the latest signed standalone APK directly from GitHub Releases and follow the quick
+                        Android setup tips
+                        for reliable background alerts.
+                    </p>
+                </div>
+
+                <div class="download-wrap">
+                    <div class="download-card">
+                        <div>
+                            <div class="download-app-row">
+                                <img src="./assets/app-icon.png" alt="FocusKit icon" />
+                                <div>
+                                    <h3 style="font-size: 1.45rem;">FocusKit</h3>
+                                    <span style="color: var(--muted); font-size: 0.9rem;">All-in-One Focus &amp;
+                                        Productivity
+                                        Toolkit</span>
+                                </div>
+                            </div>
+
+                            <div class="spec-grid">
+                                <div class="spec-item">
+                                    <small>Version</small>
+                                    <span>v1.0.0</span>
+                                </div>
+                                <div class="spec-item">
+                                    <small>Platform</small>
+                                    <span>Android (arm64-v8a)</span>
+                                </div>
+                                <div class="spec-item">
+                                    <small>Storage</small>
+                                    <span>100% Local Offline</span>
+                                </div>
+                                <div class="spec-item">
+                                    <small>License</small>
+                                    <span>MIT Open Source</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <a class="btn btn-primary" style="width: 100%; padding: 15px 24px; font-size: 1rem;"
+                                href="https://github.com/nipun-munasinghe/focuskit-app-public/releases/latest/download/focuskit.apk">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                                Download focuskit.apk
+                            </a>
+                            <p style="margin: 12px 0 0; text-align: center; font-size: 0.82rem; color: var(--muted);">
+                                Direct latest release from GitHub · <a
+                                    href="https://github.com/nipun-munasinghe/focuskit-app-public/releases"
+                                    target="_blank" rel="noopener noreferrer"
+                                    style="color: #A5B4FC; text-decoration: underline;">View all releases</a>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="install-steps">
+                        <h3>Android Install &amp; Reliability Guide</h3>
+                        <p>Follow these four quick steps after tapping Download:</p>
+
+                        <ol class="step-list">
+                            <li class="step-item">
+                                <span class="step-num">1</span>
+                                <div>
+                                    <strong>Download the APK file</strong>
+                                    <span>Tap <em>Download focuskit.apk</em> on your 64-bit Android phone to save
+                                        the installer.</span>
+                                </div>
+                            </li>
+                            <li class="step-item">
+                                <span class="step-num">2</span>
+                                <div>
+                                    <strong>Allow "Install unknown apps"</strong>
+                                    <span>Open the downloaded file and enable installation permission for your
+                                        browser or file manager
+                                        when prompted by Android.</span>
+                                </div>
+                            </li>
+                            <li class="step-item">
+                                <span class="step-num">3</span>
+                                <div>
+                                    <strong>Enable Notifications</strong>
+                                    <span>Grant notification permission on first launch so Focus timers, Task
+                                        reminders, Water alerts and
+                                        Scenario starts work smoothly.</span>
+                                </div>
+                            </li>
+                            <li class="step-item">
+                                <span class="step-num">4</span>
+                                <div>
+                                    <strong>Exclude FocusKit from Battery Optimization</strong>
+                                    <span>On Xiaomi, Samsung, OnePlus, or strict Android Doze settings, set battery
+                                        usage to
+                                        <em>Unrestricted</em> so background hydration and focus alerts fire right on
+                                        schedule.</span>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq">
+            <div class="container">
+                <div class="section-header">
+                    <span class="eyebrow">FAQ</span>
+                    <h2 class="section-title">Frequently asked questions</h2>
+                    <p class="section-subtitle">Quick answers about privacy, backups, device support and background
+                        timers.</p>
+                </div>
+
+                <div class="faq-list">
+                    <details class="faq-item" open>
+                        <summary>
+                            Does FocusKit require an account or internet connection?
+                            <span class="faq-plus">+</span>
+                        </summary>
+                        <div class="faq-answer">
+                            No. FocusKit is 100% offline-first. All tasks, focus sessions, hydration logs,
+                            scenarios, routines,
+                            templates, custom reminders and theme preferences stay locally on your phone in
+                            <code>AsyncStorage</code>
+                            with no backend or account needed.
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            How can I back up or transfer my data to a new phone?
+                            <span class="faq-plus">+</span>
+                        </summary>
+                        <div class="faq-answer">
+                            Open <strong>Settings</strong> inside FocusKit and use <strong>JSON Backup &amp;
+                                Restore</strong>. You can
+                            export all your app data as a shareable <code>.json</code> file or text and import it
+                            cleanly on another
+                            device.
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            Which Android devices are supported by the APK?
+                            <span class="faq-plus">+</span>
+                        </summary>
+                        <div class="faq-answer">
+                            The standard release APK targets modern 64-bit ARM Android phones
+                            (<code>arm64-v8a</code>), keeping the
+                            app compact without duplicating native binaries across CPU architectures.
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            Why should I disable battery optimization for FocusKit?
+                            <span class="faq-plus">+</span>
+                        </summary>
+                        <div class="faq-answer">
+                            Android Doze mode and aggressive OEM battery savers (such as Xiaomi, Samsung, or
+                            OnePlus) can delay
+                            scheduled local notifications. Excluding FocusKit from battery optimization in Android
+                            Settings ensures
+                            hydration, focus and scenario alerts fire on time.
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            Can I use my own reminder sounds or ambient audio?
+                            <span class="faq-plus">+</span>
+                        </summary>
+                        <div class="faq-answer">
+                            Yes. Parallel Reminders let you pick built-in sounds or custom audio files from your
+                            device, preview
+                            vibration patterns and customize icons and HSL colors. Focus sessions also include
+                            built-in Rain and
+                            Nature ambient audio.
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-inner">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <img src="./assets/app-icon.png" alt="" width="24" height="24" style="border-radius: 6px;" />
+                <span><strong>FocusKit</strong> · MIT License © 2026 Nipun Munasinghe</span>
+            </div>
+
+            <div class="footer-links">
+                <a href="https://github.com/nipun-munasinghe/focuskit-app-public/releases/latest/download/focuskit.apk">Download
+                    APK</a>
+                <a href="https://github.com/nipun-munasinghe/focuskit-app-public/releases" target="_blank"
+                    rel="noopener noreferrer">Releases</a>
+                <a href="https://github.com/nipun-munasinghe/focuskit-app-public" target="_blank"
+                    rel="noopener noreferrer">GitHub</a>
+                <a href="#top">Back to top ↑</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Full-size Screenshot Lightbox -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+        <div class="lightbox-content">
+            <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close preview">×</button>
+            <img id="lightboxImg" src="" alt="" />
+            <div class="lightbox-caption" id="lightboxCaption"></div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const SCREENS = {
+                today: {
+                    badge: 'Command Center',
+                    title: 'Today Dashboard & Water Tracker',
+                    desc: 'Start every morning with a clean overview of your daily tasks, focus goal progress, active sessions, hydration status and Today Scenarios.',
+                    img: './assets/mobile-screens/today.png',
+                    alt: 'FocusKit Today Dashboard mobile screenshot',
+                    caption: 'Today Dashboard - Quick actions, progress goals, Water Reminder & Daily Scenarios',
+                    bullets: [
+                        'Time-of-day greeting with + Add Task, Start Focus and 1-tap Water toggle',
+                        'Dual progress card tracking Today\'s Tasks and Daily Focus Goal minutes',
+                        'Dedicated Water card with + Cup, Undo, Pause/Resume and next-sip countdown',
+                        'Scannable Overdue, Upcoming Today, Completed Today and Quick Notes sections'
+                    ]
+                },
+                tasks: {
+                    badge: 'Plan & Capture',
+                    title: 'Tasks, Quick Capture & Routines',
+                    desc: 'Stay organized across scheduled days, anytime notes, reusable multi-task templates and automatic recurring routines.',
+                    img: './assets/mobile-screens/tasks.png',
+                    alt: 'FocusKit Tasks mobile screenshot',
+                    caption: 'Tasks Manager - Date filters, Templates, Routines & Quick Capture FAB',
+                    bullets: [
+                        'Filter By Date (Yesterday, Today, Tomorrow & monthly calendar), Notes & Anytime, or All Tasks',
+                        'Add notes, checklist subtasks, repeatable weekday reminders and built-in HH:MM:SS timers',
+                        '⚡ Quick Capture FAB parses dates, times and durations from a single line',
+                        'Create reusable Task Templates and automated Recurring Routines'
+                    ]
+                },
+                focus: {
+                    badge: 'Deep Work',
+                    title: 'Focus Timer, Ambient Audio & Parallel Reminders',
+                    desc: 'Link any task from Today or start Free Focus with Pomodoro, Deep Work, or custom countdown presets plus parallel break & stretch alerts.',
+                    img: './assets/mobile-screens/focus.png',
+                    alt: 'FocusKit Focus Timer mobile screenshot',
+                    caption: 'Focus Screen - Pomodoro presets, task linking & Parallel Reminders',
+                    bullets: [
+                        '25/5 Classic Pomodoro, 50/10 Deep Work and savable Custom (HH:MM:SS) presets',
+                        'Timestamp-accurate countdown with Persistent Mini Timer bar across tabs',
+                        'Built-in Rain & Nature ambient soundscapes plus optional Do Not Disturb mode',
+                        'Parallel Reminders (Short Break, Stretch, custom rules) with custom icons, colors & sounds'
+                    ]
+                },
+                stats: {
+                    badge: 'Progress Analytics',
+                    title: 'Insights, Streaks & Weekly Review',
+                    desc: 'Visualize consistency with daily focus minutes, streaks, best study day and planned-vs-completed Burnup & Burndown trends.',
+                    img: './assets/mobile-screens/stats.png',
+                    alt: 'FocusKit Insights & Stats mobile screenshot',
+                    caption: 'Insights Screen - Streaks, Best Study Day & Weekly Planned vs Completed chart',
+                    bullets: [
+                        'At-a-glance cards for Today Focus, Done %, Total Focus, Current Streak and Best Study Day',
+                        '7-day Weekly Review comparing planned vs. completed tasks and focus minutes',
+                        'Interactive Burnup and Burndown trend charts to spot momentum shifts',
+                        'All analytics computed locally on-device with zero external telemetry'
+                    ]
+                },
+                settings: {
+                    badge: 'Personalization & Data',
+                    title: 'Themes, Glassmorphism, Defaults & Backups',
+                    desc: 'Make FocusKit feel truly yours with Dark/Light/System themes, Glassmorphism frost levels, HSL accent colors and portable JSON backups.',
+                    img: './assets/mobile-screens/settings.png',
+                    alt: 'FocusKit Settings mobile screenshot',
+                    caption: 'Settings Screen - Theme mode, Glassmorphism UI style, HSL accent & focus defaults',
+                    bullets: [
+                        'System, Dark and Light modes with Glassmorphism (Subtle, Balanced, Frosted) or Solid UI',
+                        'Collapsible HSL Color Picker, ambient glow controls, haptics and compact cards',
+                        'Configure default focus duration, break intervals, daily goals and notification channels',
+                        'Export and restore everything anytime with full JSON Backup & Restore'
+                    ]
+                }
+            };
+
+            const tabs = document.querySelectorAll('.screen-tab');
+            const badgeEl = document.getElementById('screenBadge');
+            const titleEl = document.getElementById('screenTitle');
+            const descEl = document.getElementById('screenDesc');
+            const bulletsEl = document.getElementById('screenBullets');
+            const imgEl = document.getElementById('screenImage');
+            const phoneTrigger = document.getElementById('phoneLightboxTrigger');
+
+            let activeScreenKey = 'today';
+
+            function renderBullets(items) {
+                bulletsEl.innerHTML = items.map(function (text) {
+                    return (
+                        '<li>' +
+                        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                        '<polyline points="20 6 9 17 4 12"></polyline>' +
+                        '</svg>' +
+                        '<span>' + text + '</span>' +
+                        '</li>'
+                    );
+                }).join('');
+            }
+
+            function selectScreen(key) {
+                const data = SCREENS[key];
+                if (!data) return;
+                activeScreenKey = key;
+
+                tabs.forEach(function (tab) {
+                    const isMatch = tab.getAttribute('data-screen') === key;
+                    tab.classList.toggle('is-active', isMatch);
+                    tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+                });
+
+                badgeEl.textContent = data.badge;
+                titleEl.textContent = data.title;
+                descEl.textContent = data.desc;
+                renderBullets(data.bullets);
+
+                imgEl.style.opacity = '0.35';
+                setTimeout(function () {
+                    imgEl.src = data.img;
+                    imgEl.alt = data.alt;
+                    imgEl.style.opacity = '1';
+                }, 90);
+            }
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    selectScreen(tab.getAttribute('data-screen'));
+                });
+            });
+
+            selectScreen('today');
+
+            // Lightbox logic
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightboxImg');
+            const lightboxCaption = document.getElementById('lightboxCaption');
+            const lightboxClose = document.getElementById('lightboxClose');
+
+            function openLightbox(src, caption) {
+                lightboxImg.src = src;
+                lightboxImg.alt = caption || 'FocusKit screenshot';
+                lightboxCaption.textContent = caption || '';
+                lightbox.classList.add('is-open');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                lightbox.classList.remove('is-open');
+                document.body.style.overflow = '';
+            }
+
+            document.querySelectorAll('[data-zoom]').forEach(function (el) {
+                el.style.cursor = 'zoom-in';
+                el.addEventListener('click', function () {
+                    openLightbox(el.getAttribute('data-zoom'), el.getAttribute('data-caption'));
+                });
+            });
+
+            phoneTrigger.addEventListener('click', function () {
+                const current = SCREENS[activeScreenKey];
+                openLightbox(current.img, current.caption);
+            });
+
+            lightboxClose.addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', function (e) {
+                if (e.target === lightbox) closeLightbox();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && lightbox.classList.contains('is-open')) {
+                    closeLightbox();
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>
